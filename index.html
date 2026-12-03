@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Para Laura 🎧</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.78);
+      --accent: #38bdf8;
+      --accent-2: #f472b6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #1e1b4b, #0f172a 60%, #020617);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 400px;
+      min-height: 82dvh;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Barra de progreso tipo historias */
+    .story-bars {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .bar {
+      flex: 1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.35s ease;
+    }
+
+    .bar.active .bar-fill,
+    .bar.done .bar-fill {
+      width: 100%;
+    }
+
+    /* Mini reproductor superior */
+    .player-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .disc-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .disc {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #38bdf8, #f472b6, #818cf8, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spin 5s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .disc.playing {
+      animation-play-state: running;
+    }
+
+    .disc::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      background: #0f172a;
+      border-radius: 50%;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .song-info h4 {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .song-info p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .music-toggle {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: white;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    /* Contenido de cada pantalla */
+    .slide {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      animation: fadeUp 0.45s ease forwards;
+      margin: auto 0;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+
+    .emoji-hero {
+      font-size: 3.4rem;
+      filter: drop-shadow(0 8px 18px rgba(56, 189, 248, 0.25));
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .highlight {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.desc {
+      font-size: 1rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+      max-width: 310px;
+    }
+
+    /* Botones */
+    .btn-primary {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #0284c7, #ec4899);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.4);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .choice-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+      position: relative;
+      min-height: 115px;
+    }
+
+    .btn-no {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Archivo de audio (pon tu canción como cancion.mp3 en la misma carpeta) -->
+  <audio id="bgMusic" src="cancion.mp3" loop preload="auto"></audio>
+
+  <div class="phone-frame">
+    <div>
+      <!-- Barras superiores -->
+      <div class="story-bars">
+        <div class="bar active" id="bar-0"><div class="bar-fill"></div></div>
+        <div class="bar" id="bar-1"><div class="bar-fill"></div></div>
+        <div class="bar" id="bar-2"><div class="bar-fill"></div></div>
+        <div class="bar" id="bar-3"><div class="bar-fill"></div></div>
+      </div>
+
+      <!-- Mini reproductor -->
+      <div class="player-header">
+        <div class="disc-wrap">
+          <div class="disc" id="disc"></div>
+          <div class="song-info">
+            <h4 id="songTitle">Bésame • Luister La Voz</h4>
+            <p id="songStatus">Toca para darle play</p>
+          </div>
+        </div>
+        <button class="music-toggle" id="musicBtn" aria-label="Pausar o reproducir">▶️</button>
+      </div>
+    </div>
+
+    <!-- Pantalla 0: Bienvenida -->
+    <section class="slide active" id="slide-0">
+      <span class="badge">Mini detalle programado</span>
+      <div class="emoji-hero">🎧</div>
+      <h1>Hola, <span class="highlight">Laura</span></h1>
+      <p class="desc">Armé esto rápido pensando en ti. Sube un poquito el volumen y dale al botón.</p>
+      <button class="btn-primary" onclick="startExperience()">Tocar para empezar ✨</button>
+    </section>
+
+    <!-- Pantalla 1 -->
+    <section class="slide" id="slide-1">
+      <span class="badge">01 • Dato real</span>
+      <div class="emoji-hero">⚡</div>
+      <h1>Me gusta tu vibra</h1>
+      <p class="desc">Hay personas con las que todo fluye fácil y conversar se siente bien bacano. Tú eres de esas.</p>
+      <button class="btn-primary" onclick="nextSlide(2)">Siguiente →</button>
+    </section>
+
+    <!-- Pantalla 2 -->
+    <section class="slide" id="slide-2">
+      <span class="badge">02 • Sin rodeos</span>
+      <div class="emoji-hero">🌙</div>
+      <h1>Me encantaría coincidir más</h1>
+      <p class="desc">Menos pantalla y más charla en persona, que siempre es mucho mejor plan.</p>
+      <button class="btn-primary" onclick="nextSlide(3)">Ver el plan final →</button>
+    </section>
+
+    <!-- Pantalla 3: Invitación final -->
+    <section class="slide" id="slide-3">
+      <span class="badge">03 • La pregunta</span>
+      <div class="emoji-hero">🍦</div>
+      <h1>Laura, ¿vamos por un helado?</h1>
+      <p class="desc">Tú eliges el sabor y el día de esta semana. Yo invito.</p>
+
+      <div class="choice-box">
+        <button class="btn-primary" onclick="acceptPlan()">¡De una, vamos! 🍦✨</button>
+        <button class="btn-no" id="noBtn" onclick="dodgeNo()">Mmm, no sé...</button>
+      </div>
+    </section>
+
+    <!-- Pantalla Final: Aceptó -->
+    <section class="slide" id="slide-4">
+      <span class="badge">Plan confirmado</span>
+      <div class="emoji-hero">🥳</div>
+      <h1>¡Ese es el <span class="highlight">plan</span>!</h1>
+      <p class="desc">Tómale pantallazo a esto y mándamelo al WhatsApp para cuadrar qué día vamos.</p>
+      <button class="btn-primary" onclick="shareWhatsApp()">Avisarte por WhatsApp 💬</button>
+    </section>
+
+    <div class="footer-note">Hecho con código especialmente para Laura</div>
+  </div>
+
+  <script>
+    const audio = document.getElementById("bgMusic");
+    const disc = document.getElementById("disc");
+    const musicBtn = document.getElementById("musicBtn");
+    const songStatus = document.getElementById("songStatus");
+    let isPlaying = false;
+    let noClicks = 0;
+
+    // Función para iniciar música con el primer toque (evita bloqueo en móviles)
+    function startExperience() {
+      playAudio();
+      nextSlide(1);
+    }
+
+    function playAudio() {
+      audio.play().then(() => {
+        isPlaying = true;
+        disc.classList.add("playing");
+        musicBtn.textContent = "⏸️";
+        songStatus.textContent = "Sonando ahora...";
+      }).catch(() => {
+        disc.classList.add("playing");
+        songStatus.textContent = "Agrega cancion.mp3 en la carpeta";
+      });
+    }
+
+    musicBtn.addEventListener("click", () => {
+      if (isPlaying) {
+        audio.pause();
+        isPlaying = false;
+        disc.classList.remove("playing");
+        musicBtn.textContent = "▶️";
+        songStatus.textContent = "En pausa";
+      } else {
+        playAudio();
+      }
+    });
+
+    function nextSlide(index) {
+      document.querySelectorAll(".slide").forEach(s => s.classList.remove("active"));
+      document.getElementById(`slide-${index}`).classList.add("active");
+
+      for (let i = 0; i < 4; i++) {
+        const bar = document.getElementById(`bar-${i}`);
+        if (i <= index) bar.classList.add("done");
+      }
+    }
+
+    // Botón "No" juguetón adaptado a pantalla táctil
+    const noMessages = [
+      "¿Segura? Piénsalo bien 👀",
+      "Error 404: esa opción no sirve 😅",
+      "El helado está esperando 🍦",
+      "Ya casi le das al botón de arriba 😉",
+      "Bueno, toca decir que sí ✨"
+    ];
+
+    function dodgeNo() {
+      const btn = document.getElementById("noBtn");
+      btn.textContent = noMessages[noClicks % noMessages.length];
+      noClicks++;
+      const randomX = Math.floor(Math.random() * 40) - 20;
+      const randomY = Math.floor(Math.random() * 14) - 7;
+      btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+    }
+
+    function acceptPlan() {
+      nextSlide(4);
+    }
+
+    function shareWhatsApp() {
+      const tuNumero = "573135627315";
+      const mensaje = encodeURIComponent("¡Acepto el plan del helado! 🍦✨ ¿Qué día vamos?");
+      window.open(`https://wa.me/${tuNumero}?text=${mensaje}`, "_blank");
+    }
+  </script>
+</body>
+</html>
